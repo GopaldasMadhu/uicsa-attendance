@@ -15,7 +15,19 @@
 <div><label>Subject</label><select id="subject"></select></div><div><label>Faculty</label><select id="faculty"></select></div>
 </div></section>
 <section class="panel"><h2>Student List – Select Absentees</h2><p class="hint">Demo records are loaded according to the selected class. Replace these sample records with official data when the database is connected.</p><div id="studentList" class="roster"></div><p>Selected absentees: <span id="count" class="count">0</span></p><div class="buttons"><button class="gray" onclick="selectAll()">Select all</button><button class="gray" onclick="clearSelection()">Clear selection</button></div></section>
-<section class="panel"><h2>WhatsApp Message</h2><div id="messagePreview" class="preview"></div><div class="buttons"><button class="green" onclick="copyMessage()">Copy message</button><button class="green" onclick="openMappedGroup()">Open class WhatsApp group</button></div><p class="hint">Group links are placeholders until configured. WhatsApp Web may not permit pre-addressing a message to a group from a share link. This demo opens the configured invite link and lets the faculty paste the copied message.</p></section>
+<section class="panel"><h2>WhatsApp Message</h2><div id="messagePreview" class="preview"></div>
+<div class="buttons">
+    <button class="green" onclick="copyMessage()">Copy message</button>
+
+    <button class="green" onclick="openMappedGroup()">
+        Open class WhatsApp group
+    </button>
+
+    <button class="gray" onclick="printMessage()">
+        Print Attendance
+    </button>
+</div>
+<p class="hint">Group links are placeholders until configured. WhatsApp Web may not permit pre-addressing a message to a group from a share link. This demo opens the configured invite link and lets the faculty paste the copied message.</p></section>
 </main>
 <script>
 const slots={1:"09:30 AM – 10:30 AM",2:"10:30 AM – 11:30 AM",3:"11:30 AM – 12:30 PM",4:"01:15 PM – 02:15 PM",5:"02:15 PM – 03:15 PM",6:"03:15 PM – 04:15 PM"};
@@ -71,20 +83,80 @@ function refreshPreview(){$("timeSlot").value=slots[$("hour").value];$("count").
 function selectAll(){rosterForClass().forEach((s,i)=>selected.add(i));updateRoster();$("studentList").querySelectorAll("input").forEach(c=>c.checked=true);refreshPreview()}
 function clearSelection(){selected.clear();updateRoster()}
 async function copyMessage(){try{await navigator.clipboard.writeText(messageText());alert("Message copied. Paste it into the appropriate WhatsApp group.");}catch(e){alert("Copy not available. Copy the message manually from the preview.");}}
-function openMappedGroup(){
- const link=whatsappGroups[classKey()];
- if(!link){
-  alert("No group link configured for this class.");
-  return;
- }
+function printMessage(){
 
- window.open("https://web.whatsapp.com/","_blank");
+    const printWindow = window.open("", "_blank");
 
- navigator.clipboard.writeText(link).then(()=>{
-  alert("WhatsApp Web opened. Group invitation link copied. Paste the link if needed.");
- }).catch(()=>{
-  alert("WhatsApp Web opened. Group link: "+link);
- });
+    if(!printWindow){
+        alert("Please allow pop-ups to print attendance.");
+        return;
+    }
+
+    const message = messageText();
+
+    printWindow.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>UICSA Attendance Report</title>
+            <style>
+                body {
+                    font-family: Arial, sans-serif;
+                    padding: 30px;
+                    color: #000;
+                }
+
+                h2 {
+                    text-align: center;
+                }
+
+                pre {
+                    white-space: pre-wrap;
+                    font-family: Arial, sans-serif;
+                    font-size: 14px;
+                    line-height: 1.8;
+                }
+
+                @media print {
+                    button { display: none; }
+                }
+            </style>
+        </head>
+        <body>
+            <h2>UICSA – Attendance Report</h2>
+            <pre id="report"></pre>
+            <script>
+                document.getElementById("report").textContent =
+                    ${JSON.stringify(message)};
+                window.onload = function(){
+                    window.print();
+                };
+            <\/script>
+        </body>
+        </html>
+    `);
+
+    printWindow.document.close();
+}
+    function openMappedGroup(){
+    const link = whatsappGroups[classKey()];
+
+    if(!link){
+        alert("No WhatsApp group link configured for this class.");
+        return;
+    }
+
+    // Open the selected course's configured WhatsApp link
+    window.open(link, "_blank");
+
+    // Copy the attendance message automatically
+    navigator.clipboard.writeText(messageText())
+        .then(() => {
+            alert("Course WhatsApp link opened. Attendance message copied. Paste it into the group and click Send.");
+        })
+        .catch(() => {
+            alert("WhatsApp link opened. Please copy the attendance message manually.");
+        });
 }
 
 $("course").addEventListener("change",updateSemesters);
