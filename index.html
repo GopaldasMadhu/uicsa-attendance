@@ -47,7 +47,32 @@ function refreshPreview(){$("timeSlot").value=slots[$("hour").value];$("count").
 function selectAll(){rosterForClass().forEach((s,i)=>selected.add(i));updateRoster();$("studentList").querySelectorAll("input").forEach(c=>c.checked=true);refreshPreview()}
 function clearSelection(){selected.clear();updateRoster()}
 async function copyMessage(){try{await navigator.clipboard.writeText(messageText());alert("Message copied. Paste it into the appropriate WhatsApp group.");}catch(e){alert("Copy not available. Copy the message manually from the preview.");}}
-function openMappedGroup(){const link=whatsappGroups[classKey()];if(!link){alert("No group link configured for this class. The admin must add the group's invitation link to whatsappGroups in the code.");return;}window.open(link,"_blank")}
-$("course").addEventListener("change",updateSemesters);$("year").addEventListener("change",updateSemesters);$("semester").addEventListener("change",updateRoster);$("hour").addEventListener("change",refreshPreview);$("date").addEventListener("change",refreshPreview);$("subject").addEventListener("change",refreshPreview);$("faculty").addEventListener("change",refreshPreview);
-$("date").value=new Date().toISOString().slice(0,10);updateFaculty();updateSemesters();refreshPreview();
+function openMappedGroup(){
+ const link=whatsappGroups[classKey()];
+ if(!link){
+  alert("No group link configured for this class.");
+  return;
+ }
+
+ window.open("https://web.whatsapp.com/","_blank");
+
+ navigator.clipboard.writeText(link).then(()=>{
+  alert("WhatsApp Web opened. Group invitation link copied. Paste the link if needed.");
+ }).catch(()=>{
+  alert("WhatsApp Web opened. Group link: "+link);
+ });
+}
+
+$("course").addEventListener("change",updateSemesters);
+$("year").addEventListener("change",updateSemesters);
+$("semester").addEventListener("change",updateRoster);
+$("hour").addEventListener("change",refreshPreview);
+$("date").addEventListener("change",refreshPreview);
+$("subject").addEventListener("change",refreshPreview);
+$("faculty").addEventListener("change",refreshPreview);
+
+$("date").value=new Date().toISOString().slice(0,10);
+updateFaculty();
+updateSemesters();
+refreshPreview();
 </script></body></html>
