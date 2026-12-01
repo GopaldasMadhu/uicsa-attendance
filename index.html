@@ -139,6 +139,7 @@ function printMessage(){
     printWindow.document.close();
 }
     function openMappedGroup(){
+
     const link = whatsappGroups[classKey()];
 
     if(!link){
@@ -146,19 +147,16 @@ function printMessage(){
         return;
     }
 
-    // Open the selected course's configured WhatsApp link
-    window.open(link, "_blank");
-
-    // Copy the attendance message automatically
+    // Copy attendance message
     navigator.clipboard.writeText(messageText())
-        .then(() => {
-            alert("Course WhatsApp link opened. Attendance message copied. Paste it into the group and click Send.");
-        })
-        .catch(() => {
-            alert("WhatsApp link opened. Please copy the attendance message manually.");
-        });
+    .then(() => {
+        // Open the actual configured group invitation URL
+        window.location.href = link;
+    })
+    .catch(() => {
+        window.location.href = link;
+    });
 }
-
 $("course").addEventListener("change",updateSemesters);
 $("year").addEventListener("change",updateSemesters);
 $("semester").addEventListener("change",updateRoster);
