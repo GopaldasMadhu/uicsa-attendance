@@ -1,79 +1,51 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>UICSA Hour-wise Attendance</title>
 <style>
-:root{--navy:#14243a;--blue:#2463eb;--bg:#f4f7fb;--green:#16834a;--border:#dce4ee}
-*{box-sizing:border-box}body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:var(--bg);color:#1e293b}
-header{background:var(--navy);color:white;padding:22px 28px}header h1{margin:0;font-size:22px}header p{margin:6px 0 0;color:#c8d5e5}
-main{max-width:1000px;margin:24px auto;padding:0 16px}.panel{background:white;border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:18px;box-shadow:0 4px 15px #0f172a08}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:#475569}
-input,select{width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;font:inherit;background:white;color:#1e293b}
-h2{font-size:18px;margin:0 0 15px}.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:9px}
-.student{display:flex;gap:10px;align-items:center;border:1px solid var(--border);padding:11px;border-radius:9px}.student input{width:auto}.student span{font-size:14px}
-button{border:0;border-radius:9px;padding:12px 16px;font-weight:700;cursor:pointer}.primary{background:var(--green);color:white}.secondary{background:#e8eef8;color:var(--navy)}.buttons{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-#preview{white-space:pre-wrap;background:#f8fafc;border:1px solid var(--border);padding:15px;border-radius:10px;line-height:1.6}
-.notice{font-size:13px;color:#64748b;line-height:1.5}.counter{font-weight:bold;color:var(--green)}
-</style>
-</head>
-<body>
-<header><h1>UICSA Hour-wise Attendance</h1><p>Attendance marking & WhatsApp absentee message</p></header>
+*{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:#1e293b;font-family:Arial,Segoe UI,sans-serif}header{background:#14243a;color:white;padding:22px}header h1{margin:0;font-size:23px}header p{color:#cbd5e1;margin:7px 0 0}main{max-width:1000px;margin:24px auto;padding:0 15px}.panel{background:white;border:1px solid #dce4ee;border-radius:14px;padding:20px;margin-bottom:18px}h2{font-size:18px;margin:0 0 15px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:#475569}select,input{width:100%;padding:11px;border:1px solid #dce4ee;border-radius:8px;font:inherit;background:white}.roster{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:9px}.student{display:flex;align-items:center;gap:10px;border:1px solid #dce4ee;padding:11px;border-radius:9px}.student input{width:auto}.buttons{display:flex;flex-wrap:wrap;gap:10px;margin-top:15px}button{border:0;border-radius:9px;padding:12px 16px;font-weight:700;cursor:pointer}.green{background:#16834a;color:white}.gray{background:#e8eef7;color:#14243a}.preview{white-space:pre-wrap;background:#f8fafc;border:1px solid #dce4ee;padding:15px;border-radius:10px;line-height:1.6}.hint{font-size:13px;color:#64748b;line-height:1.5}.count{color:#16834a;font-weight:bold}
+</style></head><body>
+<header><h1>UICSA – Hour-wise Attendance</h1><p>Course-wise attendance and WhatsApp absentee notification</p></header>
 <main>
-<section class="panel">
-<h2>Class & Lecture Details</h2>
-<div class="grid">
+<section class="panel"><h2>Lecture Details</h2><div class="grid">
 <div><label>Course</label><select id="course"><option>BCA</option><option>MCA</option><option>B.Sc. Digital Forensics</option></select></div>
 <div><label>Year</label><select id="year"><option>1st Year</option><option>2nd Year</option><option>3rd Year</option></select></div>
-<div><label>Semester</label><select id="semester"><option>Semester I</option><option>Semester II</option><option>Semester III</option><option>Semester IV</option><option>Semester V</option><option>Semester VI</option></select></div>
-<div><label>Hour</label><select id="hour"><option>1st Hour</option><option>2nd Hour</option><option>3rd Hour</option><option>4th Hour</option><option>5th Hour</option><option>6th Hour</option></select></div>
-<div><label>Date</label><input type="date" id="date"></div>
-<div><label>Time</label><input id="time" placeholder="e.g. 10:30 AM – 11:30 AM"></div>
-<div><label>Subject</label><input id="subject" placeholder="Enter subject"></div>
-<div><label>Faculty</label><input id="faculty" placeholder="Enter faculty name"></div>
-</div>
-</section>
-<section class="panel">
-<h2>Student List — Select Absentees</h2>
-<p class="notice">Demo students are shown below. Replace this sample list with your class roll numbers and names in the code for now.</p>
-<div class="list" id="students"></div>
-<p>Selected absentees: <span class="counter" id="count">0</span></p>
-<div class="buttons"><button class="secondary" onclick="selectAll()">Select all</button><button class="secondary" onclick="clearAll()">Clear selection</button></div>
-</section>
-<section class="panel">
-<h2>WhatsApp Message Preview</h2><div id="preview"></div>
-<div class="buttons"><button class="primary" onclick="copyMessage()">Copy message</button><button class="primary" onclick="openWhatsApp()">Open WhatsApp with message</button></div>
-<p class="notice">The WhatsApp button opens a message-share window with the text prefilled. Confirm the intended recipient/group in WhatsApp and send it yourself. Standard WhatsApp share links cannot reliably target a specific group automatically.</p>
-</section>
+<div><label>Semester</label><select id="semester"></select></div>
+<div><label>Hour</label><select id="hour"><option value="1">1st Hour</option><option value="2">2nd Hour</option><option value="3">3rd Hour</option><option value="4">4th Hour</option><option value="5">5th Hour</option><option value="6">6th Hour</option></select></div>
+<div><label>Time slot</label><input id="timeSlot" readonly></div><div><label>Date</label><input id="date" type="date"></div>
+<div><label>Subject</label><select id="subject"></select></div><div><label>Faculty</label><select id="faculty"></select></div>
+</div></section>
+<section class="panel"><h2>Student List – Select Absentees</h2><p class="hint">Demo records are loaded according to the selected class. Replace these sample records with official data when the database is connected.</p><div id="studentList" class="roster"></div><p>Selected absentees: <span id="count" class="count">0</span></p><div class="buttons"><button class="gray" onclick="selectAll()">Select all</button><button class="gray" onclick="clearSelection()">Clear selection</button></div></section>
+<section class="panel"><h2>WhatsApp Message</h2><div id="messagePreview" class="preview"></div><div class="buttons"><button class="green" onclick="copyMessage()">Copy message</button><button class="green" onclick="openMappedGroup()">Open class WhatsApp group</button></div><p class="hint">Group links are placeholders until configured. WhatsApp Web may not permit pre-addressing a message to a group from a share link. This demo opens the configured invite link and lets the faculty paste the copied message.</p></section>
 </main>
 <script>
-const roster=[
-{roll:"24CA001",name:"Student One"},{roll:"24CA002",name:"Student Two"},
-{roll:"24CA003",name:"Student Three"},{roll:"24CA004",name:"Student Four"},
-{roll:"24CA005",name:"Student Five"},{roll:"24CA006",name:"Student Six"},
-{roll:"24CA007",name:"Student Seven"},{roll:"24CA008",name:"Student Eight"}
-];
-const checked=new Set();
-const $=id=>document.getElementById(id);
-function renderStudents(){
-$("students").innerHTML=roster.map((s,i)=>`<label class="student"><input type="checkbox" data-index="${i}" ${checked.has(i)?"checked":""}><span><strong>${s.roll}</strong> — ${s.name}</span></label>`).join("");
-$("students").querySelectorAll("input").forEach(c=>c.addEventListener("change",()=>{c.checked?checked.add(+c.dataset.index):checked.delete(+c.dataset.index);update()}));
-update();
-}
-function selected(){return roster.filter((s,i)=>checked.has(i))}
-function message(){
-const absent=selected();const date=$("date").value||new Date().toISOString().slice(0,10);
-const dateText=date.split("-").reverse().join("-");
-return `Date: ${dateText}\nTime: ${$("time").value||"Not entered"}\nCourse: ${$("course").value} – ${$("year").value} – ${$("semester").value}\nHour: ${$("hour").value}\nSubject: ${$("subject").value||"Not entered"}\nFaculty: ${$("faculty").value||"Not entered"}\n\nAbsentees:\n${absent.length?absent.map((s,i)=>`${i+1}. ${s.roll} – ${s.name}`).join("\n"):"None selected"}\n\nTotal Absent: ${absent.length}`;
-}
-function update(){$("count").textContent=selected().length;$("preview").textContent=message()}
-function selectAll(){roster.forEach((s,i)=>checked.add(i));renderStudents()}
-function clearAll(){checked.clear();renderStudents()}
-async function copyMessage(){try{await navigator.clipboard.writeText(message());alert("Message copied. Paste it into the correct WhatsApp group.");}catch(e){alert("Copy failed. Select and copy the message from the preview.");}}
-function openWhatsApp(){window.open("https://wa.me/?text="+encodeURIComponent(message()),"_blank")}
-["course","year","semester","hour","date","time","subject","faculty"].forEach(id=>$(id).addEventListener("input",update));
-$("date").value=new Date().toISOString().slice(0,10);
-renderStudents();
-</script>
-</body>
-</html>
+const slots={1:"09:30 AM – 10:30 AM",2:"10:30 AM – 11:30 AM",3:"11:30 AM – 12:30 PM",4:"01:15 PM – 02:15 PM",5:"02:15 PM – 03:15 PM",6:"03:15 PM – 04:15 PM"};
+// DEMO DATA ONLY: Replace these records with official course lists and timetable mappings.
+const subjectsByCourse={
+"BCA":["Programming in C","Database Management Systems","Computer Networks","Artificial Intelligence"],
+"MCA":["Python Programming","Data Science","Software Engineering","Cloud Computing"],
+"B.Sc. Digital Forensics":["Digital Forensics","Cyber Security","Operating Systems","Computer Networks"]
+};
+const facultyList=["G. Madhu","Faculty A","Faculty B","Faculty C","Faculty D"];
+const students={
+"BCA":{"1st Year":{"Semester I":[["26CA001","Sample Student 1"],["26CA002","Sample Student 2"],["26CA003","Sample Student 3"]],"Semester II":[["26CA004","Sample Student 4"],["26CA005","Sample Student 5"]]},"2nd Year":{"Semester III":[["25CA001","Sample Student 6"],["25CA002","Sample Student 7"]],"Semester IV":[["25CA003","Sample Student 8"],["25CA004","Sample Student 9"]]},"3rd Year":{"Semester V":[["24CA001","Sample Student 10"],["24CA002","Sample Student 11"]],"Semester VI":[["24CA003","Sample Student 12"],["24CA004","Sample Student 13"]]}},
+"MCA":{"1st Year":{"Semester I":[["26MCA001","Sample MCA 1"],["26MCA002","Sample MCA 2"]],"Semester II":[["26MCA003","Sample MCA 3"]]},"2nd Year":{"Semester III":[["25MCA001","Sample MCA 4"],["25MCA002","Sample MCA 5"]],"Semester IV":[["25MCA003","Sample MCA 6"]]}},
+"B.Sc. Digital Forensics":{"1st Year":{"Semester I":[["26DF001","Sample DF 1"],["26DF002","Sample DF 2"]],"Semester II":[["26DF003","Sample DF 3"]]},"2nd Year":{"Semester III":[["25DF001","Sample DF 4"]],"Semester IV":[["25DF002","Sample DF 5"]]},"3rd Year":{"Semester V":[["24DF001","Sample DF 6"]],"Semester VI":[["24DF002","Sample DF 7"]]}}
+};
+// Add invite links here later. Example key: "BCA|2nd Year|Semester III": "https://chat.whatsapp.com/..."
+const whatsappGroups={};
+let selected=new Set();const $=id=>document.getElementById(id);
+function classKey(){return [$("course").value,$("year").value,$("semester").value].join("|")}
+function updateSemesters(){const course=$("course").value,year=$("year").value;const choices=students[course]?.[year]?Object.keys(students[course][year]):[];$("semester").innerHTML=choices.map(s=>`<option>${s}</option>`).join("");updateRoster();updateSubjects()}
+function updateSubjects(){const list=subjectsByCourse[$("course").value]||[];$("subject").innerHTML=list.map(s=>`<option>${s}</option>`).join("");refreshPreview()}
+function updateFaculty(){ $("faculty").innerHTML=facultyList.map(n=>`<option>${n}</option>`).join("");}
+function rosterForClass(){return students[$("course").value]?.[$("year").value]?.[$("semester").value]||[]}
+function updateRoster(){selected.clear();const list=rosterForClass();$("studentList").innerHTML=list.map((s,i)=>`<label class="student"><input type="checkbox" data-index="${i}"><span><b>${s[0]}</b> – ${s[1]}</span></label>`).join("")||"No sample students for this selection."; $("studentList").querySelectorAll("input").forEach(c=>c.addEventListener("change",()=>{c.checked?selected.add(+c.dataset.index):selected.delete(+c.dataset.index);refreshPreview()}));refreshPreview()}
+function messageText(){let date=$("date").value||new Date().toISOString().slice(0,10);date=date.split("-").reverse().join("-");const abs=rosterForClass().filter((s,i)=>selected.has(i));return `Date: ${date}\nTime: ${slots[$("hour").value]}\nCourse: ${$("course").value} – ${$("year").value} – ${$("semester").value}\nSubject: ${$("subject").value}\nFaculty: ${$("faculty").value}\n\nAbsentees:\n${abs.length?abs.map((s,i)=>`${i+1}. ${s[0]} – ${s[1]}`).join("\n"):"None selected"}\n\nTotal Absent: ${abs.length}`}
+function refreshPreview(){$("timeSlot").value=slots[$("hour").value];$("count").textContent=selected.size;$("messagePreview").textContent=messageText()}
+function selectAll(){rosterForClass().forEach((s,i)=>selected.add(i));updateRoster();$("studentList").querySelectorAll("input").forEach(c=>c.checked=true);refreshPreview()}
+function clearSelection(){selected.clear();updateRoster()}
+async function copyMessage(){try{await navigator.clipboard.writeText(messageText());alert("Message copied. Paste it into the appropriate WhatsApp group.");}catch(e){alert("Copy not available. Copy the message manually from the preview.");}}
+function openMappedGroup(){const link=whatsappGroups[classKey()];if(!link){alert("No group link configured for this class. The admin must add the group's invitation link to whatsappGroups in the code.");return;}window.open(link,"_blank")}
+$("course").addEventListener("change",updateSemesters);$("year").addEventListener("change",updateSemesters);$("semester").addEventListener("change",updateRoster);$("hour").addEventListener("change",refreshPreview);$("date").addEventListener("change",refreshPreview);$("subject").addEventListener("change",refreshPreview);$("faculty").addEventListener("change",refreshPreview);
+$("date").value=new Date().toISOString().slice(0,10);updateFaculty();updateSemesters();refreshPreview();
+</script></body></html>
