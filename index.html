@@ -32,7 +32,9 @@ const students={
 "B.Sc. Digital Forensics":{"1st Year":{"Semester I":[["26DF001","Sample DF 1"],["26DF002","Sample DF 2"]],"Semester II":[["26DF003","Sample DF 3"]]},"2nd Year":{"Semester III":[["25DF001","Sample DF 4"]],"Semester IV":[["25DF002","Sample DF 5"]]},"3rd Year":{"Semester V":[["24DF001","Sample DF 6"]],"Semester VI":[["24DF002","Sample DF 7"]]}}
 };
 // Add invite links here later. Example key: "BCA|2nd Year|Semester III": "https://chat.whatsapp.com/..."
-const whatsappGroups={};
+const whatsappGroups={
+"BCA|1st Year|Semester I":"https://chat.whatsapp.com/DC54GPW3gEqFKtI6PHwTcc"
+};
 let selected=new Set();const $=id=>document.getElementById(id);
 function classKey(){return [$("course").value,$("year").value,$("semester").value].join("|")}
 function updateSemesters(){const course=$("course").value,year=$("year").value;const choices=students[course]?.[year]?Object.keys(students[course][year]):[];$("semester").innerHTML=choices.map(s=>`<option>${s}</option>`).join("");updateRoster();updateSubjects()}
