@@ -42,7 +42,31 @@ function updateSubjects(){const list=subjectsByCourse[$("course").value]||[];$("
 function updateFaculty(){ $("faculty").innerHTML=facultyList.map(n=>`<option>${n}</option>`).join("");}
 function rosterForClass(){return students[$("course").value]?.[$("year").value]?.[$("semester").value]||[]}
 function updateRoster(){selected.clear();const list=rosterForClass();$("studentList").innerHTML=list.map((s,i)=>`<label class="student"><input type="checkbox" data-index="${i}"><span><b>${s[0]}</b> – ${s[1]}</span></label>`).join("")||"No sample students for this selection."; $("studentList").querySelectorAll("input").forEach(c=>c.addEventListener("change",()=>{c.checked?selected.add(+c.dataset.index):selected.delete(+c.dataset.index);refreshPreview()}));refreshPreview()}
-function messageText(){let date=$("date").value||new Date().toISOString().slice(0,10);date=date.split("-").reverse().join("-");const abs=rosterForClass().filter((s,i)=>selected.has(i));return `Date: ${date}\nTime: ${slots[$("hour").value]}\nCourse: ${$("course").value} – ${$("year").value} – ${$("semester").value}\nSubject: ${$("subject").value}\nFaculty: ${$("faculty").value}\n\nAbsentees:\n${abs.length?abs.map((s,i)=>`${i+1}. ${s[0]} – ${s[1]}`).join("\n"):"None selected"}\n\nTotal Absent: ${abs.length}`}
+function messageText(){
+    let date=$("date").value||new Date().toISOString().slice(0,10);
+    date=date.split("-").reverse().join("-");
+
+    const roster=rosterForClass();
+    const abs=roster.filter((s,i)=>selected.has(i));
+    const present=roster.filter((s,i)=>!selected.has(i));
+
+    return `Date: ${date}
+Time: ${slots[$("hour").value]}
+Course: ${$("course").value} – ${$("year").value} – ${$("semester").value}
+Subject: ${$("subject").value}
+Faculty: ${$("faculty").value}
+
+ATTENDANCE SUMMARY
+
+${abs.length===0
+    ? "All Students are PRESENT."
+    : `ABSENT STUDENTS:
+${abs.map((s,i)=>`${i+1}. ${s[0]} – ${s[1]}`).join("\n")}`}
+
+Total Students: ${roster.length}
+Total Present: ${present.length}
+Total Absent: ${abs.length}`;
+}
 function refreshPreview(){$("timeSlot").value=slots[$("hour").value];$("count").textContent=selected.size;$("messagePreview").textContent=messageText()}
 function selectAll(){rosterForClass().forEach((s,i)=>selected.add(i));updateRoster();$("studentList").querySelectorAll("input").forEach(c=>c.checked=true);refreshPreview()}
 function clearSelection(){selected.clear();updateRoster()}
